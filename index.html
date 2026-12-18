@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galerie photos</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #111;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+}
+#gallery {
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+#photo {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  color: white;
+  background: rgba(0,0,0,.55);
+  font-size: 32px;
+  cursor: pointer;
+  z-index: 2;
+}
+#prev { left: 15px; }
+#next { right: 15px; }
+#counter {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  background: rgba(0,0,0,.55);
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+#error {
+  color: white;
+  position: absolute;
+  padding: 20px;
+  text-align: center;
+  display: none;
+}
+</style>
+</head>
+<body>
+<div id="gallery">
+  <img id="photo" alt="Photo de la galerie">
+  <button class="nav" id="prev" aria-label="Photo précédente">‹</button>
+  <button class="nav" id="next" aria-label="Photo suivante">›</button>
+  <div id="counter"></div>
+  <div id="error">Impossible de charger cette photo. Vérifie que le lien public Nextcloud fonctionne.</div>
+</div>
+
+<script>
+const photos = [
+  "https://cloud.grimpo6.org/apps/photos/api/v1/publicPreview/29649?etag=6815e7165e80af33c5e01f300d8f0744&x=4096&y=4096&token=zeBjsqRDRqMSLz04JgakobU0WNwFPRTn",
+  "https://cloud.grimpo6.org/apps/photos/api/v1/publicPreview/29650?etag=d6ef2085484fe4976b74089e5d03bb94&x=4096&y=4096&token=zeBjsqRDRqMSLz04JgakobU0WNwFPRTn",
+  "https://cloud.grimpo6.org/apps/photos/api/v1/publicPreview/29648?etag=a1bc4e839db59126a9976d2fa38319e5&x=4096&y=4096&token=zeBjsqRDRqMSLz04JgakobU0WNwFPRTn",
+  "https://cloud.grimpo6.org/apps/photos/api/v1/publicPreview/29652?etag=10ceaa853877f832ca66c852ae63833c&x=4096&y=4096&token=zeBjsqRDRqMSLz04JgakobU0WNwFPRTn",
+  "https://cloud.grimpo6.org/apps/photos/api/v1/publicPreview/29651?etag=000503743d4ec70c51583433e7f63f7a&x=4096&y=4096&token=zeBjsqRDRqMSLz04JgakobU0WNwFPRTn",
+  "https://cloud.grimpo6.org/apps/photos/api/v1/publicPreview/29662?etag=2e6b66044a91f7c0a5fd663bfc4bee22&x=4096&y=4096&token=zeBjsqRDRqMSLz04JgakobU0WNwFPRTn",
+  "https://cloud.grimpo6.org/apps/photos/api/v1/publicPreview/29661?etag=226e6751d61a0dcd2d8ae2b96d4bbe7e&x=4096&y=4096&token=zeBjsqRDRqMSLz04JgakobU0WNwFPRTn"
+];
+
+let current = 0;
+const photo = document.getElementById("photo");
+const counter = document.getElementById("counter");
+const error = document.getElementById("error");
+
+function showPhoto() {
+  error.style.display = "none";
+  photo.style.display = "block";
+  photo.src = photos[current];
+  counter.textContent = (current + 1) + " / " + photos.length;
+}
+
+photo.onerror = () => {
+  photo.style.display = "none";
+  error.style.display = "block";
+};
+
+function next() {
+  current = (current + 1) % photos.length;
+  showPhoto();
+}
+
+function previous() {
+  current = (current - 1 + photos.length) % photos.length;
+  showPhoto();
+}
+
+document.getElementById("next").addEventListener("click", next);
+document.getElementById("prev").addEventListener("click", previous);
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowRight") next();
+  if (event.key === "ArrowLeft") previous();
+});
+
+let touchStart = 0;
+document.addEventListener("touchstart", event => {
+  touchStart = event.changedTouches[0].screenX;
+}, { passive: true });
+
+document.addEventListener("touchend", event => {
+  const distance = event.changedTouches[0].screenX - touchStart;
+  if (distance < -50) next();
+  if (distance > 50) previous();
+}, { passive: true });
+
+showPhoto();
+</script>
+</body>
+</html>
